@@ -3,6 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg?v=202612150925">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=202612150925">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=202612150925">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=202612150925">
+    <meta name="theme-color" content="#FFD500">
     <title>LLM Text Generation Simulation · edulab</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -88,6 +93,18 @@
             transition: background 0.15s, color 0.15s; }
         .temp-btn.active { background: var(--yellow); color: var(--yellow-ink); }
 
+        /* Run options in the top bar: beside the title on wide screens, on their own row below 1440px */
+        .bar-controls { display: flex; align-items: center; gap: 12px; flex: none; margin-left: 12px; }
+        .temp-field { display: flex; align-items: center; gap: 8px; }
+        .temp-field .edu-seg { margin-left: 0; }
+        .bar-controls .edu-btn { padding: 8px 16px; font-size: 14px; }
+        @media (min-width: 1188px) and (max-width: 1719px) { .edu-header-inner .edu-app-title { font-size: 30px; } }
+        @media (min-width: 1188px) and (max-width: 1579px) { .edu-header-inner .edu-app-title { font-size: 24px; } }
+        @media (max-width: 1439px) {
+            .edu-header-inner { flex-wrap: wrap; row-gap: 4px; }
+            .bar-controls { order: 4; flex-basis: 100%; margin: 0 0 4px; }
+        }
+
         @media (max-width: 768px) {
             .rail-offset { margin-left: 0; }
             #nextTokenButton { width: 100%; }
@@ -108,6 +125,19 @@
             <a href="index.html" aria-current="page" data-i18n="navGen">Generation</a>
             <a href="context.html" data-i18n="navCtx">Context window</a>
         </nav>
+        <div class="bar-controls">
+            <div class="temp-field">
+                <span class="field-label" data-i18n="temperature">Temperature</span>
+                <div class="edu-seg">
+                    <button id="tempBtn0" class="temp-btn active">0</button>
+                    <button id="tempBtn1" class="temp-btn">1</button>
+                </div>
+            </div>
+            <button id="resetButton" class="edu-btn edu-btn-ghost" disabled>
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C16.1073 2 19.6007 4.51851 21.1604 8H18.8677C17.4742 5.88671 14.9051 4.5 12 4.5C7.85786 4.5 4.5 7.85786 4.5 12C4.5 16.1421 7.85786 19.5 12 19.5C14.9051 19.5 17.4742 18.1133 18.8677 16H21.1604C19.6007 19.4815 16.1073 22 12 22ZM19 10H22V7L19 10Z"/></svg>
+                <span data-i18n="reset">Reset</span>
+            </button>
+        </div>
         <div class="edu-seg" role="group" aria-label="Language">
             <button class="lang-btn" data-lang="pl" type="button">PL</button>
             <button class="lang-btn" data-lang="en" type="button">EN</button>
@@ -125,7 +155,7 @@
     <div class="edu-card rail mb-4">
         <div class="card-head">
             <span class="badge tone-ink"><i data-lucide="sliders-horizontal" class="ic"></i></span>
-            <h3 class="card-title" data-i18n="controlsTitle">Prompt and temperature</h3>
+            <h3 class="card-title" data-i18n="controlsTitle">Prompt</h3>
             <span class="head-meta">
                 <span class="meta-label"><span data-i18n="step">Step</span> <span id="stepCount">0</span></span>
                 <span id="phaseChip" class="sr-only" role="status" aria-live="polite"></span>
@@ -133,7 +163,7 @@
         </div>
         <div class="card-body">
 
-        <!-- Top row: prompt + temperature + buttons -->
+        <!-- Prompt + start -->
         <div class="flex flex-wrap items-center gap-3">
             <!-- Prompt -->
             <div class="flex items-center gap-2 mr-auto">
@@ -141,24 +171,11 @@
                 <span id="fixedPromptDisplay" class="font-mono text-sm bg-slate-100 border border-slate-200 text-slate-700 px-3 py-1.5 rounded-xl"></span>
             </div>
 
-            <!-- Temperature toggle -->
-            <div class="flex items-center gap-2.5">
-                <span class="field-label" data-i18n="temperature">Temperature</span>
-                <div class="edu-seg !ml-0">
-                    <button id="tempBtn0" class="temp-btn active">0</button>
-                    <button id="tempBtn1" class="temp-btn">1</button>
-                </div>
-            </div>
-
             <!-- Action buttons -->
             <div class="flex items-center gap-2">
                 <button id="startButton" class="edu-btn edu-btn-primary">
                     <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M6.9998 18C6.2427 17.7657 5.9998 17.4074 5.9998 17V7C5.9998 6.59264 6.2427 6.23431 6.61793 6.07638C6.99317 5.91844 7.43928 5.94428 7.78508 6.14281L17.7851 11.1428C18.0992 11.3223 18.2855 11.655 18.2855 12C18.2855 12.345 18.0992 12.6777 17.7851 12.8572L7.78508 17.8572C7.59286 17.9608 7.38137 18.0093 7.17275 18.0093C7.11486 18.0094 7.05705 18.0047 6.9998 18Z"/></svg>
                     <span data-i18n="start">Start</span>
-                </button>
-                <button id="resetButton" class="edu-btn edu-btn-ghost" disabled>
-                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C16.1073 2 19.6007 4.51851 21.1604 8H18.8677C17.4742 5.88671 14.9051 4.5 12 4.5C7.85786 4.5 4.5 7.85786 4.5 12C4.5 16.1421 7.85786 19.5 12 19.5C14.9051 19.5 17.4742 18.1133 18.8677 16H21.1604C19.6007 19.4815 16.1073 22 12 22ZM19 10H22V7L19 10Z"/></svg>
-                    <span data-i18n="reset">Reset</span>
                 </button>
             </div>
         </div>
@@ -292,7 +309,7 @@
             complete:          'Generowanie zakończone',
             completeEos:       'Generowanie zakończone: [EOS]',
             maxLength:         'Osiągnięto maksymalną długość',
-            controlsTitle:     'Prompt i temperatura',
+            controlsTitle:     'Prompt',
             step:              'Krok',
             phaseIdle:         'Gotowe do startu',
             phaseRunning:      'Generowanie',
@@ -333,7 +350,7 @@
             complete:          'Generation complete',
             completeEos:       'Generation complete: [EOS]',
             maxLength:         'Max length reached',
-            controlsTitle:     'Prompt and temperature',
+            controlsTitle:     'Prompt',
             step:              'Step',
             phaseIdle:         'Ready to start',
             phaseRunning:      'Generating',
